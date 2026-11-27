@@ -8,22 +8,20 @@ import ListSongs from "../../components/Songs/ListSongs";
 import SongCard from "../../components/Songs/SongCard";
 import type { TrackView } from "../../components/Songs/Types/TrackView";
 import { ENV } from "../../Config/env";
-import { users } from "../../Data/user";
+import { getUser } from "../../Data/user";
 
 interface LikeSummary {
     totalLikes: number;
     userLike: number | null;
 }
 
-const USER_ID = "1C1DA739-8ABA-461B-B38B-701C25A3AB59";
-
 const Play = () => {
-
+    const [userId, setUserId] = useState<string | null>(null);
+    const [userError, setUserError] = useState<string | null>(null);
     const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
     const [playlistsError, setPlaylistsError] = useState<string | null>(null);
-    const [randomUser] = useState(() => users[Math.floor(Math.random() * users.length)]);
     const [track, setTrack] = useState<TrackView>({
         id: "",
         title: "",
@@ -84,18 +82,41 @@ const Play = () => {
         }, []);
 
     useEffect(() => {
-        if (!track.id) {
+        let active = true;
+
+        async function carregarUsuari() {
+            try {
+                const id = await getUser();
+                if (active) {
+                    setUserId(id);
+                }
+            } catch (error) {
+                if (active) {
+                    setUserError(error instanceof Error ? error.message : "No s'ha pogut carregar l'usuari.");
+                }
+            }
+        }
+
+        void carregarUsuari();
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!track.id || !userId) {
             return;
         }
 
         let active = true;
         const trackId = track.id;
+        const currentUserId = userId;
         setLikesError(null);
 
         async function carregarLikes() {
             try {
                 const resposta = await fetch(
-                    `${likesApiUrl}/track/${trackId}?user_id=${encodeURIComponent(USER_ID)}`
+                    `${likesApiUrl}/track/${trackId}?user_id=${encodeURIComponent(currentUserId)}`
                 );
                 if (!resposta.ok) {
                     throw new Error(`Error carregant els likes (${resposta.status}).`);
@@ -121,7 +142,7 @@ const Play = () => {
         return () => {
             active = false;
         };
-    }, [track.id]);
+    }, [track.id, userId]);
 
 
     function pujarVolum() {
@@ -133,6 +154,10 @@ const Play = () => {
     }
 
     async function incrementarReproduccions() {
+        if (!userId) {
+            return false;
+        }
+
         const tr = (prev: TrackView): TrackView => {
             return {
                 ...prev,
@@ -143,12 +168,12 @@ const Play = () => {
         setTrack(tr);
 
         const newHistory: AddHistory = {
-            user: USER_ID,
+            user: userId,
             track: track.id
         }
 
         const response: Response = await fetch(
-            "http://localhost:3000/tracks/user/history",
+            `${apiBaseUrl}/tracks/user/history`,
             {
                 method: "POST",
                 headers: {
@@ -237,7 +262,7 @@ const Play = () => {
 
 
     async function gestionarLikes() {
-        if (!track.id || likesSaving) {
+        if (!track.id || !userId || likesSaving) {
             return;
         }
 
@@ -250,14 +275,14 @@ const Play = () => {
             const response = await fetch(likesApiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ user: USER_ID, track: trackId, likeTrack })
+                body: JSON.stringify({ user: userId, track: trackId, likeTrack })
             });
             if (!response.ok) {
                 throw new Error(`Error desant el like (${response.status}).`);
             }
 
             const summaryResponse = await fetch(
-                `${likesApiUrl}/track/${trackId}?user_id=${encodeURIComponent(USER_ID)}`
+                `${likesApiUrl}/track/${trackId}?user_id=${encodeURIComponent(userId)}`
             );
             if (!summaryResponse.ok) {
                 throw new Error(`Error carregant els likes (${summaryResponse.status}).`);
@@ -319,6 +344,7 @@ const Play = () => {
                         {tracksError ?? "Esperant les cançons del servidor..."}
                     </p>}
                 {likesError && <p role="alert">{likesError}</p>}
+                {userError && <p role="alert">{userError}</p>}
                 <hr></hr>
                 <Reproduint
                     volum={volum}
