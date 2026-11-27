@@ -5,10 +5,15 @@ import { ErrorService } from "../interfaces/error/trackInvalidData";
 import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
 import { History } from "../interfaces/history/history";
 import { HistoryBD } from "../interfaces/history/historyBD";
-import { createHistory, getAllHistory, getHistoryById, updateHistory } from "../Services/historyService";
+import { createHistory, getAllHistory, getHistoryById, getHistoryByUser, updateHistory } from "../Services/historyService";
 
 export function getAllHistoryController(_req: Request, res: Response): Response {
     return res.status(200).json(getAllHistory());
+}
+
+export async function getHistoryByUserController(req: Request, res: Response): Promise<Response> {
+    const records = await getHistoryByUser(req.params.userId as string);
+    return res.status(200).json(records);
 }
 
 export function getHistoryByIdController(req: Request, res: Response): Response {

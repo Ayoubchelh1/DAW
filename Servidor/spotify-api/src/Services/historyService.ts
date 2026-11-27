@@ -1,4 +1,4 @@
-import sql, { ConnectionPool, IResult, UniqueIdentifier } from "mssql";
+import sql, { ConnectionPool, IResult } from "mssql";
 import { getConnection } from "../config/database";
 import { randomUUID } from "crypto";
 import { history } from "../data/history/history";
@@ -11,8 +11,26 @@ import { tracks } from "../data/track/track";
 import { users } from "../data/user/user";
 import { isValidHistory } from "../validatos/history.validator";
 
+interface UserHistory {
+    id: string;
+    user: string;
+    track: string;
+    date: Date;
+}
+
 export function getAllHistory(): HistoryBD[] {
     return history;
+}
+
+export async function getHistoryByUser(userId: string): Promise<UserHistory[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const queryText: string = "SELECT id, user_id AS [user], track_id AS track, [date] FROM History WHERE user_id = @user_id ORDER BY [date] DESC";
+
+    request.input("user_id", sql.UniqueIdentifier, userId);
+
+    const result: IResult<UserHistory> = await request.query(queryText);
+    return result.recordset;
 }
 
 export function getHistoryById(idHistory: string): HistoryBD | undefined {
