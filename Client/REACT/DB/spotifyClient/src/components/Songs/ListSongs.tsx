@@ -20,6 +20,7 @@ const ListSongs = (props: SongListProps) => {
                             duration={t.duration}
                             totalLikes={t.totalLikes}
                             edit={props.edit}
+                            deleteSong={props.deleteSong}
                             play={() => props.playTrack(t)} />
                     }
                 )
