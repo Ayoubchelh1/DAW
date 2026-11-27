@@ -9,5 +9,6 @@ export interface SongRowProps {
     duration: number;
     totalLikes: number;
     edit: (t: Track) => void;
+    deleteSong?: (id: string) => void;
     play: () => void;
 }
