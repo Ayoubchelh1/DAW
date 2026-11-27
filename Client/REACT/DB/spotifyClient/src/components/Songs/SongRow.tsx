@@ -21,12 +21,17 @@ const SongCard = (props: SongRowProps) => {
         props.edit(song);
     }
 
+    function eliminar() {
+        props.deleteSong?.(props.id);
+    }
+
     return (
         <tr>
             <td>Titol: {props.title}</td>
             <td>Artista: {props.artist}</td>
             <td>Duració: {formatDuration(props.duration)}</td>
             <td><button onClick={editar}>Edit</button></td>
+            {props.deleteSong && <td><button type="button" onClick={eliminar}>Eliminar</button></td>}
             <td><button type="button" onClick={handlePlay}>Play</button></td>
         </tr>
     )
