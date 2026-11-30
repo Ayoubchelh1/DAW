@@ -16,13 +16,7 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [loadingTracks, setLoadingTracks] = useState(false);
 
-    async function selectPlaylist(playlistId: string) {
-        if (selectedPlaylistId === playlistId) {
-            onSelectPlaylist(null);
-            return;
-        }
-
-        onSelectPlaylist(playlistId);
+    async function carregarCancons(playlistId: string) {
         setSelectedTracks([]);
         setTracksError(null);
         setLoadingTracks(true);
@@ -35,11 +29,23 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
 
             const data: GETTrack[] = await response.json() as GETTrack[];
             setSelectedTracks(data);
-        } catch {
-            setTracksError("No s'han pogut carregar les cançons d'aquesta llista.");
+        } catch (error) {
+            setTracksError(
+                error instanceof Error ? error.message : "No s'han pogut carregar les cançons d'aquesta llista."
+            );
         } finally {
             setLoadingTracks(false);
         }
+    }
+
+    async function selectPlaylist(playlistId: string) {
+        if (selectedPlaylistId === playlistId) {
+            onSelectPlaylist(null);
+            return;
+        }
+
+        onSelectPlaylist(playlistId);
+        await carregarCancons(playlistId);
     }
 
     return (
