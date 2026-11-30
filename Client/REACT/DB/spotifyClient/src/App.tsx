@@ -11,11 +11,13 @@ function App() {
   return (
     <BrowserRouter>
       <Header title="Spotify" user={'Ayoub'} />
-      <Menu />
       <Routes>
-        <Route path="/Play" element={<Play />}></Route>
-        <Route path="/Profile" element={<Profile />}></Route>
-        <Route path="/SongManagment" element={<SongManagment />}></Route>
+        <Route path="/" element={<Menu />}></Route>
+        <Route path="/Usuari" element={<Menu />}></Route>
+        <Route path="/Admin" element={<Menu />}></Route>
+        <Route path="/Play" element={<><Menu /><Play /></>}></Route>
+        <Route path="/Profile" element={<><Menu /><Profile /></>}></Route>
+        <Route path="/SongManagment" element={<><Menu /><SongManagment /></>}></Route>
       </Routes>
     </BrowserRouter>
   )
