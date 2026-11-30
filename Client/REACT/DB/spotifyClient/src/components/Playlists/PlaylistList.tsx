@@ -57,11 +57,12 @@ function PlaylistList({ playlists, error }: PlaylistListProps) {
                                     {playlist.title}{" "}
                                     <button
                                         type="button"
+                                        aria-pressed={isSelected}
                                         aria-expanded={isSelected}
                                         aria-controls={`playlist-tracks-${playlist.id}`}
                                         onClick={() => void selectPlaylist(playlist.id)}
                                     >
-                                        Select
+                                        {isSelected ? "Seleccionada" : "Selecciona"}
                                     </button>
                                 </li>
                             );
