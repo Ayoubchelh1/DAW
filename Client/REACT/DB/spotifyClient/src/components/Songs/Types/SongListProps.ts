@@ -7,5 +7,6 @@ export interface SongListProps {
     edit: (t: Track) => void;
     deleteSong?: (id: string) => void;
     playTrack: (track: GETTrack) => void;
-
+    addToPlaylist?: (track: GETTrack) => void;
+    addDisabled?: boolean;
 }
