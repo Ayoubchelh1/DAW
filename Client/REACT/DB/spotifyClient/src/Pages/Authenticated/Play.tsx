@@ -34,6 +34,7 @@ const Play = () => {
     const [likesError, setLikesError] = useState<string | null>(null);
     const [likesSaving, setLikesSaving] = useState(false);
     const [playlistAddError, setPlaylistAddError] = useState<string | null>(null);
+    const [playlistAddMessage, setPlaylistAddMessage] = useState<string | null>(null);
     const [playlistAddSaving, setPlaylistAddSaving] = useState(false);
     const [volum, setVolum] = useState(10);
     const [playingSongTitle, setPlayingSongTitle] = useState<string | null>(null);
@@ -85,6 +86,7 @@ const Play = () => {
         }
 
         setPlaylistAddError(null);
+        setPlaylistAddMessage(null);
         setPlaylistAddSaving(true);
 
         try {
@@ -99,9 +101,14 @@ const Play = () => {
                 })
             });
 
+            if (response.status === 409) {
+                throw new Error("Aquesta cançó ja és dins la llista.");
+            }
             if (!response.ok) {
                 throw new Error(`No s'ha pogut afegir la cançó (${response.status}).`);
             }
+
+            setPlaylistAddMessage(`S'ha afegit "${selectedTrack.title}" a la llista.`);
         } catch (error) {
             setPlaylistAddError(
                 error instanceof Error ? error.message : "No s'ha pogut afegir la cançó a la llista."
@@ -377,6 +384,7 @@ const Play = () => {
                     />
                 </div>
                 {playlistAddError && <p role="alert">{playlistAddError}</p>}
+                {playlistAddMessage && <p role="status">{playlistAddMessage}</p>}
                 {track.id
                     ? <SongCard trackInfo={track} play={togglePlaying} reset={() => reset()} like={() => gestionarLikes()} likeDisabled={likesSaving} />
                     : <p role={tracksError ? "alert" : undefined}>
