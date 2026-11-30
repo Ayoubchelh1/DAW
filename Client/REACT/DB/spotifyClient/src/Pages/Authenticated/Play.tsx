@@ -22,6 +22,7 @@ const Play = () => {
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
     const [playlistsError, setPlaylistsError] = useState<string | null>(null);
+    const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
     const [track, setTrack] = useState<TrackView>({
         id: "",
         title: "",
@@ -328,7 +329,12 @@ const Play = () => {
                                 : <p>No tracks avaiable</p>
                         }
                     </div>
-                    <PlaylistList playlists={playlists} error={playlistsError} />
+                    <PlaylistList
+                        playlists={playlists}
+                        error={playlistsError}
+                        selectedPlaylistId={selectedPlaylistId}
+                        onSelectPlaylist={setSelectedPlaylistId}
+                    />
                 </div>
                 {track.id
                     ? <SongCard trackInfo={track} play={togglePlaying} reset={() => reset()} like={() => gestionarLikes()} likeDisabled={likesSaving} />

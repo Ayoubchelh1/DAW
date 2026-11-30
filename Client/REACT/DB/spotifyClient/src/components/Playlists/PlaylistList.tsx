@@ -7,21 +7,22 @@ import PlaylistTracks from "./PlaylistTracks";
 interface PlaylistListProps {
     playlists: GETPlaylist[];
     error: string | null;
+    selectedPlaylistId: string | null;
+    onSelectPlaylist: (playlistId: string | null) => void;
 }
 
-function PlaylistList({ playlists, error }: PlaylistListProps) {
+function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }: PlaylistListProps) {
     const [selectedTracks, setSelectedTracks] = useState<GETTrack[]>([]);
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [loadingTracks, setLoadingTracks] = useState(false);
-    const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
 
     async function selectPlaylist(playlistId: string) {
         if (selectedPlaylistId === playlistId) {
-            setSelectedPlaylistId(null);
+            onSelectPlaylist(null);
             return;
         }
 
-        setSelectedPlaylistId(playlistId);
+        onSelectPlaylist(playlistId);
         setSelectedTracks([]);
         setTracksError(null);
         setLoadingTracks(true);
