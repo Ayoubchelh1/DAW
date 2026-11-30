@@ -33,6 +33,8 @@ const Play = () => {
     });
     const [likesError, setLikesError] = useState<string | null>(null);
     const [likesSaving, setLikesSaving] = useState(false);
+    const [playlistAddError, setPlaylistAddError] = useState<string | null>(null);
+    const [playlistAddSaving, setPlaylistAddSaving] = useState(false);
     const [volum, setVolum] = useState(10);
     const [playingSongTitle, setPlayingSongTitle] = useState<string | null>(null);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
@@ -73,6 +75,39 @@ const Play = () => {
                     ? error.message
                     : "No s'han pogut carregar les llistes de reproducció."
             );
+        }
+    }
+
+    async function addTrackToPlaylist(selectedTrack: GETTrack) {
+        if (!selectedPlaylistId) {
+            setPlaylistAddError("Primer selecciona una llista de reproducció.");
+            return;
+        }
+
+        setPlaylistAddError(null);
+        setPlaylistAddSaving(true);
+
+        try {
+            const response = await fetch(`${apiBaseUrl}/playlisttracks`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    playlistId: selectedPlaylistId,
+                    trackId: selectedTrack.id
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`No s'ha pogut afegir la cançó (${response.status}).`);
+            }
+        } catch (error) {
+            setPlaylistAddError(
+                error instanceof Error ? error.message : "No s'ha pogut afegir la cançó a la llista."
+            );
+        } finally {
+            setPlaylistAddSaving(false);
         }
     }
 
@@ -323,7 +358,12 @@ const Play = () => {
                                         <title>ListSongs</title>
                                     </thead>
                                     <tbody>
-                                        <ListSongs tracks={tracks} playTrack={playTrack} />
+                                        <ListSongs
+                                            tracks={tracks}
+                                            playTrack={playTrack}
+                                            addToPlaylist={selectedPlaylistId ? addTrackToPlaylist : undefined}
+                                            addDisabled={playlistAddSaving}
+                                        />
                                     </tbody>
                                 </table>
                                 : <p>No tracks avaiable</p>
@@ -336,6 +376,7 @@ const Play = () => {
                         onSelectPlaylist={setSelectedPlaylistId}
                     />
                 </div>
+                {playlistAddError && <p role="alert">{playlistAddError}</p>}
                 {track.id
                     ? <SongCard trackInfo={track} play={togglePlaying} reset={() => reset()} like={() => gestionarLikes()} likeDisabled={likesSaving} />
                     : <p role={tracksError ? "alert" : undefined}>
