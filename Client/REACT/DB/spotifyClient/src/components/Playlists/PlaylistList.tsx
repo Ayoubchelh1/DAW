@@ -9,9 +9,10 @@ interface PlaylistListProps {
     error: string | null;
     selectedPlaylistId: string | null;
     onSelectPlaylist: (playlistId: string | null) => void;
+    refreshKey?: number;
 }
 
-function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }: PlaylistListProps) {
+function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist, refreshKey = 0 }: PlaylistListProps) {
     const [selectedTracks, setSelectedTracks] = useState<GETTrack[]>([]);
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [loadingTracks, setLoadingTracks] = useState(false);
@@ -47,7 +48,7 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
         }
 
         void carregarCancons(selectedPlaylistId);
-    }, [selectedPlaylistId, carregarCancons]);
+    }, [selectedPlaylistId, carregarCancons, refreshKey]);
 
     function selectPlaylist(playlistId: string) {
         if (selectedPlaylistId === playlistId) {
