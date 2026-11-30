@@ -33,6 +33,17 @@ const SongCard = (props: SongRowProps) => {
             <td><button onClick={editar}>Edit</button></td>
             {props.deleteSong && <td><button type="button" onClick={eliminar}>Eliminar</button></td>}
             <td><button type="button" onClick={handlePlay}>Play</button></td>
+            {props.addToPlaylist && (
+                <td>
+                    <button
+                        type="button"
+                        onClick={() => props.addToPlaylist?.(props.id)}
+                        disabled={props.addDisabled}
+                    >
+                        Afegir a la llista
+                    </button>
+                </td>
+            )}
         </tr>
     )
 }
