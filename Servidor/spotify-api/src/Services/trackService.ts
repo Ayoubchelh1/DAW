@@ -108,28 +108,36 @@ export async function updateTrack(idTrack: string, track: Track): Promise<Update
 
 export async function deleteTrack(idTrack: string): Promise<DeleteSuccessService | ErrorService> {
 
-
-
     const pool: ConnectionPool = await getConnection();
-    const request: sql.Request = pool.request();
+    const transaction = new sql.Transaction(pool);
+    await transaction.begin();
 
-    const queryText: string = 'Delete from Track Where Track.id = @id';
-    request.input("id", sql.UniqueIdentifier, idTrack);
+    try {
+        const request: sql.Request = new sql.Request(transaction);
+        request.input("id", sql.UniqueIdentifier, idTrack);
 
-    const result: IResult<TrackBD> = await request.query(queryText);
+        await request.query("DELETE FROM History WHERE track_id = @id");
+        await request.query("DELETE FROM Likes WHERE track_id = @id");
+        await request.query("DELETE FROM PlaylistTracks WHERE track_id = @id");
+        await request.query("DELETE FROM AlbumTracks WHERE track_id = @id");
+        const result: IResult<TrackBD> = await request.query("DELETE FROM Track WHERE id = @id");
 
-    if (result.rowsAffected[0] === 0) {
-        return {
-            success: false,
-            code: 404,
-            message: "Track not found"
+        await transaction.commit();
+
+        if (result.rowsAffected[0] === 0) {
+            return {
+                success: false,
+                code: 404,
+                message: "Track not found"
+            }
         }
+
+        return {
+            success: true,
+            code: 204,
+        }
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
     }
-    return {
-        success: true,
-        code: 204,
-
-    }
-
-
 }
