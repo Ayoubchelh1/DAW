@@ -1,7 +1,4 @@
-import { randomUUID } from "crypto";
 import { playlistTracks } from "../data/playlistTrack/playlistTrack";
-import { playlists } from "../data/playlist/playlist";
-import { tracks } from "../data/track/track";
 import { CreateSuccessService } from "../interfaces/error/createSuccessService";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
 import { ErrorService } from "../interfaces/error/trackInvalidData";
@@ -38,26 +35,38 @@ export function getPlaylistTrackById(idPlaylistTrack: string): PlaylistTrackBD |
     return playlistTracks.find((playlistTrack: PlaylistTrackBD) => playlistTrack.id === idPlaylistTrack);
 }
 
-export function createPlaylistTrack(playlistTrack: PlaylistTrack): CreateSuccessService | ErrorService {
+export async function createPlaylistTrack(playlistTrack: PlaylistTrack): Promise<CreateSuccessService | ErrorService> {
     if (!isValidPlaylistTrack(playlistTrack)) {
         return { success: false, code: 400, message: "invalid data" };
     }
 
     const playlistId: string = playlistTrack.playlistId.trim();
     const trackId: string = playlistTrack.trackId.trim();
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("playlistId", sql.UniqueIdentifier, playlistId);
+    request.input("trackId", sql.UniqueIdentifier, trackId);
 
-    if (!playlists.some((playlist) => playlist.id === playlistId)) {
+    const playlistResult = await request.query("SELECT id FROM Playlist WHERE id = @playlistId");
+    if (playlistResult.recordset.length === 0) {
         return { success: false, code: 404, message: `Playlist ${playlistId} not found` };
     }
-    if (!tracks.some((track) => track.id === trackId)) {
+
+    const trackResult = await request.query("SELECT id FROM Track WHERE id = @trackId");
+    if (trackResult.recordset.length === 0) {
         return { success: false, code: 404, message: `Track ${trackId} not found` };
     }
 
-    const playlistTrackRecord: PlaylistTrackBD = {
-        id: randomUUID(),
-        playlistId,
-        trackId
-    };
+    const existingResult = await request.query(
+        "SELECT id FROM PlaylistTracks WHERE playlist_id = @playlistId AND track_id = @trackId"
+    );
+    if (existingResult.recordset.length > 0) {
+        return { success: false, code: 409, message: "Track is already in this playlist" };
+    }
+
+    await request.query(
+        "INSERT INTO PlaylistTracks (playlist_id, track_id) VALUES (@playlistId, @trackId)"
+    );
 
     return { success: true, code: 201, data: 1 };
 }
