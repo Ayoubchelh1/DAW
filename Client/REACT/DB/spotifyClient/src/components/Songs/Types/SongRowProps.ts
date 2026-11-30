@@ -11,4 +11,6 @@ export interface SongRowProps {
     edit: (t: Track) => void;
     deleteSong?: (id: string) => void;
     play: () => void;
+    addToPlaylist?: (trackId: string) => void;
+    addDisabled?: boolean;
 }
