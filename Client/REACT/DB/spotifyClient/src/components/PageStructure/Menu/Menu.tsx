@@ -1,13 +1,16 @@
-import { Link } from "react-router"
+import { Link } from "react-router";
 
 const Menu = () => {
     return (
-        <nav>
-            <Link to="/Play">Reproductor</Link>
-            <Link to="/Profile">Perfil</Link>
-            <Link to="/SongManagment">Gestío cançons</Link>
-        </nav>
-    )
-}
+        <main className="pagina-inicial">
+            <section className="grup-pagines">
+                <Link to="/Usuari">Usuari</Link>
+            </section>
+            <section className="grup-pagines">
+                <Link to="/Admin">Admin</Link>
+            </section>
+        </main>
+    );
+};
 
 export default Menu;
