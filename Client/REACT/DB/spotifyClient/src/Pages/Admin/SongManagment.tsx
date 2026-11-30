@@ -8,17 +8,20 @@ import type { Track } from "../../Model/Track";
 import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
 import { PostTrack } from "../../APIManagement/Tracks/PostTracks";
 import { PutTrack } from "../../APIManagement/Tracks/PutTrack";
+import { DeleteTrack } from "../../APIManagement/Tracks/DeleteTrack";
 
 
 const SongManagment = () => {
     const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [newSong, setNewSong] = useState<FormState>({ mode: "none" });
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
 
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
     async function carregarDadesTrack() {
-        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/tracks`);
+        const resposta: Response = await fetch(`${apiBaseUrl}/tracks`);
         const listTrack: GETTrack[] = await resposta.json() as GETTrack[];
         console.log(listTrack);
         setTracks(listTrack);
@@ -61,6 +64,19 @@ const SongManagment = () => {
         setNewSong({ mode: "none" });
     }
 
+    async function deleteSong(id: string) {
+        setDeleteError(null);
+
+        try {
+            await DeleteTrack(id);
+            setTracks((canconsActuals) => canconsActuals.filter((canco) => canco.id !== id));
+        } catch (error) {
+            setDeleteError(
+                error instanceof Error ? error.message : "No s'ha pogut eliminar la cançó."
+            );
+        }
+    }
+
     function playTrack(track: GETTrack): void {
         const trackWithUrl = track as GETTrack & {
             audioUrl?: string;
@@ -96,11 +112,17 @@ const SongManagment = () => {
                                         <title>ListSongs</title>
                                     </thead>
                                     <tbody>
-                                        <ListSongs tracks={tracks} playTrack={playTrack} edit={edit} />
+                                        <ListSongs
+                                            tracks={tracks}
+                                            playTrack={playTrack}
+                                            edit={edit}
+                                            deleteSong={deleteSong}
+                                        />
                                     </tbody>
                                 </table>
                                 : <p>No tracks avaiable</p>
                         }
+                        {deleteError && <p role="alert">{deleteError}</p>}
 
                     </div>
                 </div>
