@@ -153,23 +153,18 @@ const Play = () => {
         setVolum((volumActual) => Math.max(volumActual - 1, 0));
     }
 
-    async function incrementarReproduccions() {
+    async function incrementarReproduccions(trackId: string = track.id) {
         if (!userId) {
             return false;
         }
 
-        const tr = (prev: TrackView): TrackView => {
-            return {
-                ...prev,
-                reproduccions: prev.reproduccions + 1
-            }
-        }
-
-        setTrack(tr);
+        setTrack((currentTrack) => currentTrack.id === trackId
+            ? { ...currentTrack, reproduccions: currentTrack.reproduccions + 1 }
+            : currentTrack);
 
         const newHistory: AddHistory = {
             user: userId,
-            track: track.id
+            track: trackId
         }
 
         const response: Response = await fetch(
