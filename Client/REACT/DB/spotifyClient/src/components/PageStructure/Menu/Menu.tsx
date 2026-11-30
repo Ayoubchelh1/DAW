@@ -1,6 +1,41 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 const Menu = () => {
+    const location = useLocation();
+
+    if (location.pathname === "/Usuari") {
+        return (
+            <main className="pagina-inicial">
+                <section className="grup-pagines">
+                    <h2>Usuari</h2>
+                    <Link to="/Play">Reproductor</Link>
+                    <Link to="/Profile">Perfil</Link>
+                    <Link to="/">Inici</Link>
+                </section>
+            </main>
+        );
+    }
+
+    if (location.pathname === "/Admin") {
+        return (
+            <main className="pagina-inicial">
+                <section className="grup-pagines">
+                    <h2>Admin</h2>
+                    <Link to="/SongManagment">Gestió de cançons</Link>
+                    <Link to="/">Inici</Link>
+                </section>
+            </main>
+        );
+    }
+
+    if (location.pathname === "/Play" || location.pathname === "/Profile") {
+        return <nav><Link to="/Usuari">Tornar a Usuari</Link></nav>;
+    }
+
+    if (location.pathname === "/SongManagment") {
+        return <nav><Link to="/Admin">Tornar a Admin</Link></nav>;
+    }
+
     return (
         <main className="pagina-inicial">
             <section className="grup-pagines">
