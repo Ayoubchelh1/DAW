@@ -205,19 +205,18 @@ const Play = () => {
 
     function playTrack(selectedTrack: GETTrack) {
         setTrack((previousTrack) => {
-            const isSameTrack = previousTrack.title === selectedTrack.title &&
-                previousTrack.artist === selectedTrack.artist;
             const isSameTrackId = previousTrack.id === selectedTrack.id;
 
             return {
                 ...selectedTrack,
-                reproduccions: isSameTrack ? previousTrack.reproduccions + 1 : 1,
+                reproduccions: isSameTrackId ? previousTrack.reproduccions : 0,
                 likes: isSameTrackId
                     ? previousTrack.likes
                     : { like: false, totalLikes: selectedTrack.totalLikes }
             };
         });
         setPlayingSongTitle(selectedTrack.title);
+        void incrementarReproduccions(selectedTrack.id);
     }
 
     function stopPlaying() {
