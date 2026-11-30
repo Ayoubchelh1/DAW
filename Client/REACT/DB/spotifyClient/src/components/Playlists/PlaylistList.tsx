@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import { ENV } from "../../Config/env";
@@ -16,7 +16,7 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [loadingTracks, setLoadingTracks] = useState(false);
 
-    async function carregarCancons(playlistId: string) {
+    const carregarCancons = useCallback(async (playlistId: string) => {
         setSelectedTracks([]);
         setTracksError(null);
         setLoadingTracks(true);
@@ -36,16 +36,26 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
         } finally {
             setLoadingTracks(false);
         }
-    }
+    }, []);
 
-    async function selectPlaylist(playlistId: string) {
+    useEffect(() => {
+        if (!selectedPlaylistId) {
+            setSelectedTracks([]);
+            setTracksError(null);
+            setLoadingTracks(false);
+            return;
+        }
+
+        void carregarCancons(selectedPlaylistId);
+    }, [selectedPlaylistId, carregarCancons]);
+
+    function selectPlaylist(playlistId: string) {
         if (selectedPlaylistId === playlistId) {
             onSelectPlaylist(null);
             return;
         }
 
         onSelectPlaylist(playlistId);
-        await carregarCancons(playlistId);
     }
 
     return (
@@ -67,7 +77,7 @@ function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist }
                                         aria-pressed={isSelected}
                                         aria-expanded={isSelected}
                                         aria-controls={`playlist-tracks-${playlist.id}`}
-                                        onClick={() => void selectPlaylist(playlist.id)}
+                                        onClick={() => selectPlaylist(playlist.id)}
                                     >
                                         {isSelected ? "Seleccionada" : "Selecciona"}
                                     </button>
