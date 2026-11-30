@@ -155,37 +155,35 @@ const Play = () => {
 
     async function incrementarReproduccions(trackId: string = track.id) {
         if (!userId) {
+            console.error("No s'ha pogut desar la cançó a l'historial: no s'ha carregat l'usuari.");
             return false;
         }
-
-        setTrack((currentTrack) => currentTrack.id === trackId
-            ? { ...currentTrack, reproduccions: currentTrack.reproduccions + 1 }
-            : currentTrack);
 
         const newHistory: AddHistory = {
             user: userId,
             track: trackId
         }
 
-        const response: Response = await fetch(
-            `${apiBaseUrl}/tracks/user/history`,
-            {
+        try {
+            const response = await fetch(`${apiBaseUrl}/tracks/user/history`, {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json"
                 },
                 body: JSON.stringify(newHistory)
-            })
-        if (!response.ok) {
+            });
+            if (!response.ok) {
+                throw new Error(`Error afegint la cançó a l'historial (${response.status}).`);
+            }
+
+            setTrack((currentTrack) => currentTrack.id === trackId
+                ? { ...currentTrack, reproduccions: currentTrack.reproduccions + 1 }
+                : currentTrack);
+            return true;
+        } catch (error) {
+            console.error("No s'ha pogut desar la cançó a l'historial.", error);
             return false;
         }
-
-
-        const result = await response.json();
-        console.log(result)
-
-
-
     }
 
 
