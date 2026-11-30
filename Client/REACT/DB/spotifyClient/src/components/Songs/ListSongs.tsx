@@ -5,6 +5,7 @@ import type { SongListProps } from "./Types/SongListProps";
 
 
 const ListSongs = (props: SongListProps) => {
+    const addToPlaylist = props.addToPlaylist;
 
     return (
         <>
@@ -22,7 +23,7 @@ const ListSongs = (props: SongListProps) => {
                             edit={props.edit}
                             deleteSong={props.deleteSong}
                             play={() => props.playTrack(t)}
-                            addToPlaylist={props.addToPlaylist ? () => props.addToPlaylist(t) : undefined}
+                            addToPlaylist={addToPlaylist ? () => addToPlaylist(t) : undefined}
                             addDisabled={props.addDisabled}
                         />
                     }
