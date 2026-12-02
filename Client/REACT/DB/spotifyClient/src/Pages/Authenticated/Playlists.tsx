@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
+import PlaylistList from "../../components/Playlists/PlaylistList";
 import { ENV } from "../../Config/env";
 import { getUser } from "../../Data/user";
 
@@ -7,6 +8,7 @@ const Playlists = () => {
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
     useEffect(() => {
@@ -45,11 +47,12 @@ const Playlists = () => {
         <main>
             <h1>Llistes de reproducció</h1>
             {loading && <p>Carregant les llistes...</p>}
-            {error && <p role="alert">{error}</p>}
-            {!error && !loading && playlists.length === 0 && <p>No tens cap llista de reproducció.</p>}
-            <ul>
-                {playlists.map((playlist) => <li key={playlist.id}>{playlist.title}</li>)}
-            </ul>
+            <PlaylistList
+                playlists={playlists}
+                error={error}
+                selectedPlaylistId={selectedPlaylistId}
+                onSelectPlaylist={setSelectedPlaylistId}
+            />
         </main>
     );
 };
