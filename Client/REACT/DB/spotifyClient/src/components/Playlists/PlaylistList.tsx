@@ -19,6 +19,8 @@ function PlaylistList({
     error,
     selectedPlaylistId,
     onSelectPlaylist,
+    onDeletePlaylist,
+    deletingPlaylistId = null,
     refreshKey = 0
 }: PlaylistListProps) {
     const [selectedTracks, setSelectedTracks] = useState<GETTrack[]>([]);
@@ -90,6 +92,19 @@ function PlaylistList({
                                     >
                                         {isSelected ? "Seleccionada" : "Selecciona"}
                                     </button>
+                                    {onDeletePlaylist && (
+                                        <>
+                                            {" "}
+                                            <button
+                                                type="button"
+                                                aria-label={`Eliminar ${playlist.title}`}
+                                                disabled={deletingPlaylistId !== null}
+                                                onClick={() => onDeletePlaylist(playlist.id)}
+                                            >
+                                                {deletingPlaylistId === playlist.id ? "Eliminant..." : "Eliminar"}
+                                            </button>
+                                        </>
+                                    )}
                                 </li>
                             );
                         })}
