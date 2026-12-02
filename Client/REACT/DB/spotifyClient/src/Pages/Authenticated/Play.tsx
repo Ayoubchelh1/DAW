@@ -34,8 +34,6 @@ const Play = () => {
     });
     const [likesError, setLikesError] = useState<string | null>(null);
     const [likesSaving, setLikesSaving] = useState(false);
-    const [playlistAddError, setPlaylistAddError] = useState<string | null>(null);
-    const [playlistAddMessage, setPlaylistAddMessage] = useState<string | null>(null);
     const [playlistAddSaving, setPlaylistAddSaving] = useState(false);
     const [volum, setVolum] = useState(10);
     const [playingSongTitle, setPlayingSongTitle] = useState<string | null>(null);
@@ -82,12 +80,9 @@ const Play = () => {
 
     async function addTrackToPlaylist(selectedTrack: GETTrack) {
         if (!selectedPlaylistId) {
-            setPlaylistAddError("Primer selecciona una llista de reproducció.");
             return;
         }
 
-        setPlaylistAddError(null);
-        setPlaylistAddMessage(null);
         setPlaylistAddSaving(true);
 
         try {
@@ -102,12 +97,17 @@ const Play = () => {
                 })
             });
 
+            if (response.status === 409) {
+                console.info("Aquesta cançó ja és dins la llista.");
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(`No s'ha pogut afegir la cançó (${response.status}).`);
+            }
 
             setPlaylistRefreshKey(playlistRefreshKey + 1);
         } catch (error) {
-            setPlaylistAddError(
-                error instanceof Error ? error.message : "No s'ha pogut afegir la cançó a la llista."
-            );
+            console.error("No s'ha pogut afegir la cançó a la llista.", error);
         } finally {
             setPlaylistAddSaving(false);
         }
@@ -379,8 +379,6 @@ const Play = () => {
                         refreshKey={playlistRefreshKey}
                     />
                 </div>
-                {playlistAddError && <p role="alert">{playlistAddError}</p>}
-                {playlistAddMessage && <p role="status">{playlistAddMessage}</p>}
                 {track.id
                     ? <SongCard trackInfo={track} play={togglePlaying} reset={() => reset()} like={() => gestionarLikes()} likeDisabled={likesSaving} />
                     : <p role={tracksError ? "alert" : undefined}>
