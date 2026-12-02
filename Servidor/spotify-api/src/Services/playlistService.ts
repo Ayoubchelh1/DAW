@@ -77,11 +77,27 @@ export async function updatePlaylist(idPlaylist: string, playlist: Playlist): Pr
     return { success: true, code: 200, data: result.rowsAffected[0] };
 }
 
-export function deletePlaylist(idPlaylist: string): DeleteSuccessService | ErrorService {
-    const playlistIndex: number = playlists.findIndex((playlist: PlaylistBD) => playlist.id === idPlaylist);
-    if (playlistIndex === -1) {
-        return { success: false, code: 404, message: "Playlist not found" };
-    }
+export async function deletePlaylist(idPlaylist: string): Promise<DeleteSuccessService | ErrorService> {
+    const pool: ConnectionPool = await getConnection();
+    const transaction = new sql.Transaction(pool);
+    await transaction.begin();
 
-    return { success: true, code: 204 };
+    try {
+        const request: sql.Request = new sql.Request(transaction);
+        request.input("id", sql.UniqueIdentifier, idPlaylist);
+
+        await request.query("DELETE FROM PlaylistTracks WHERE playlist_id = @id");
+        const result: IResult<number> = await request.query("DELETE FROM Playlist WHERE id = @id");
+
+        await transaction.commit();
+
+        if (result.rowsAffected[0] === 0) {
+            return { success: false, code: 404, message: "Playlist not found" };
+        }
+
+        return { success: true, code: 204 };
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
+    }
 }
