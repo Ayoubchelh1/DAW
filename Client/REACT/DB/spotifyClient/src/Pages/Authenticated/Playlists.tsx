@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
 import PlaylistList from "../../components/Playlists/PlaylistList";
 import { ENV } from "../../Config/env";
@@ -9,6 +9,7 @@ const Playlists = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
+    const [playlistTitle, setPlaylistTitle] = useState("");
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
     useEffect(() => {
@@ -47,6 +48,18 @@ const Playlists = () => {
         <main>
             <h1>Llistes de reproducció</h1>
             {loading && <p>Carregant les llistes...</p>}
+            <form onSubmit={(event: SubmitEvent<HTMLFormElement>) => event.preventDefault()}>
+                <input
+                    type="text"
+                    value={playlistTitle}
+                    onChange={(event) => setPlaylistTitle(event.target.value)}
+                    placeholder="Nom de la playlist"
+                    required
+                />
+                <button type="submit" disabled={!playlistTitle.trim()}>
+                    Crear
+                </button>
+            </form>
             <PlaylistList
                 playlists={playlists}
                 error={error}
