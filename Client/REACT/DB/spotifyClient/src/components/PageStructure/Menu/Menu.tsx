@@ -10,6 +10,7 @@ const Menu = () => {
                     <h2>Usuari</h2>
                     <Link to="/Play">Reproductor</Link>
                     <Link to="/Profile">Perfil</Link>
+                    <Link to="/Playlists">Llistes de reproducció</Link>
                     <Link to="/">Inici</Link>
                 </section>
             </main>
@@ -28,7 +29,7 @@ const Menu = () => {
         );
     }
 
-    if (location.pathname === "/Play" || location.pathname === "/Profile") {
+    if (location.pathname === "/Play" || location.pathname === "/Profile" || location.pathname === "/Playlists") {
         return <nav><Link to="/Usuari">Tornar a Usuari</Link></nav>;
     }
 
