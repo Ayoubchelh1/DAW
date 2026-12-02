@@ -30,16 +30,15 @@ export async function postPlaylistController(req: Request, res: Response): Promi
     return res.status(createResult.code).json(createResult.data);
 }
 
-export function putPlaylistController(req: Request, res: Response): Response {
+export async function putPlaylistController(req: Request, res: Response): Promise<Response> {
     const idPlaylist: string = req.params.id as string;
-    const result: UpdateSuccessService<PlaylistBD> | ErrorService = updatePlaylist(idPlaylist, req.body);
+    const result: UpdateSuccessService<number> | ErrorService = await updatePlaylist(idPlaylist, req.body);
     if (!result.success) {
         const errorResult = result as ErrorService;
         return res.status(errorResult.code).json({ message: errorResult.message });
     }
 
-    const updateResult = result as UpdateSuccessService<PlaylistBD>;
-    //playlists[updateResult.index] = updateResult.data;
+    const updateResult = result as UpdateSuccessService<number>;
     return res.status(updateResult.code).json(updateResult.data);
 }
 

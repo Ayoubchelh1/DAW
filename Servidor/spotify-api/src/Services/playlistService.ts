@@ -49,29 +49,32 @@ export async function createPlaylist(playlist: Playlist): Promise<CreateSuccessS
     return { success: true, code: 201, data: result.rowsAffected[0] };
 }
 
-export function updatePlaylist(idPlaylist: string, playlist: Playlist): UpdateSuccessService<PlaylistBD> | ErrorService {
-    const playlistIndex: number = playlists.findIndex((item: PlaylistBD) => item.id === idPlaylist);
-    if (playlistIndex === -1) {
-        return { success: false, code: 404, message: "Playlist not found" };
-    }
-
+export async function updatePlaylist(idPlaylist: string, playlist: Playlist): Promise<UpdateSuccessService<number> | ErrorService> {
     if (!isValidPlaylist(playlist)) {
         return { success: false, code: 400, message: "invalid data" };
     }
 
     const userId: string = playlist.userId.trim();
-    const userExists: boolean = users.some((user: UserBD) => user.id === userId);
-    if (!userExists) {
+    const title: string = playlist.title.trim().replace(/\s+/g, " ");
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("id", sql.UniqueIdentifier, idPlaylist);
+    request.input("userId", sql.UniqueIdentifier, userId);
+    request.input("title", sql.NVarChar(200), title);
+
+    const userResult = await request.query("SELECT id FROM [User] WHERE id = @userId");
+    if (userResult.recordset.length === 0) {
         return { success: false, code: 404, message: `User ${userId} not found` };
     }
 
-    const updatedPlaylist: PlaylistBD = {
-        id: idPlaylist,
-        title: playlist.title.trim().replace(/\s+/g, " "),
-        userId
-    };
+    const result: IResult<number> = await request.query(
+        "UPDATE Playlist SET title = @title, user_id = @userId WHERE id = @id"
+    );
+    if (result.rowsAffected[0] === 0) {
+        return { success: false, code: 404, message: "Playlist not found" };
+    }
 
-    return { success: true, code: 200, data: 1 };
+    return { success: true, code: 200, data: result.rowsAffected[0] };
 }
 
 export function deletePlaylist(idPlaylist: string): DeleteSuccessService | ErrorService {
