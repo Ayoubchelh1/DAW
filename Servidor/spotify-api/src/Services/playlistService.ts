@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { playlists } from "../data/playlist/playlist";
 import { users } from "../data/user/user";
 import { CreateSuccessService } from "../interfaces/error/createSuccessService";
@@ -26,24 +25,28 @@ export function getPlaylistById(idPlaylist: string): PlaylistBD | undefined {
     return playlists.find((playlist: PlaylistBD) => playlist.id === idPlaylist);
 }
 
-export function createPlaylist(playlist: Playlist): CreateSuccessService | ErrorService {
+export async function createPlaylist(playlist: Playlist): Promise<CreateSuccessService | ErrorService> {
     if (!isValidPlaylist(playlist)) {
         return { success: false, code: 400, message: "invalid data" };
     }
 
     const userId: string = playlist.userId.trim();
-    const userExists: boolean = users.some((user: UserBD) => user.id === userId);
-    if (!userExists) {
+    const title: string = playlist.title.trim().replace(/\s+/g, " ");
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("userId", sql.UniqueIdentifier, userId);
+    request.input("title", sql.NVarChar(200), title);
+
+    const userResult = await request.query("SELECT id FROM [User] WHERE id = @userId");
+    if (userResult.recordset.length === 0) {
         return { success: false, code: 404, message: `User ${userId} not found` };
     }
 
-    const playlistRecord: PlaylistBD = {
-        id: randomUUID(),
-        title: playlist.title.trim().replace(/\s+/g, " "),
-        userId
-    };
+    const result: IResult<number> = await request.query(
+        "INSERT INTO Playlist (title, user_id) VALUES (@title, @userId)"
+    );
 
-    return { success: true, code: 201, data: 1 };
+    return { success: true, code: 201, data: result.rowsAffected[0] };
 }
 
 export function updatePlaylist(idPlaylist: string, playlist: Playlist): UpdateSuccessService<PlaylistBD> | ErrorService {

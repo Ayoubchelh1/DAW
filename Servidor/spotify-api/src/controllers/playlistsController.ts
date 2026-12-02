@@ -1,4 +1,3 @@
-import { playlists } from "../data/playlist/playlist";
 import { CreateSuccessService } from "../interfaces/error/createSuccessService";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
 import { ErrorService } from "../interfaces/error/trackInvalidData";
@@ -20,15 +19,14 @@ export function getPlaylistByIdController(req: Request, res: Response): Response
     return res.status(200).json(playlist);
 }
 
-export function postPlaylistController(req: Request, res: Response): Response {
-    const result: CreateSuccessService | ErrorService = createPlaylist(req.body);
+export async function postPlaylistController(req: Request, res: Response): Promise<Response> {
+    const result: CreateSuccessService | ErrorService = await createPlaylist(req.body);
     if (!result.success) {
         const errorResult = result as ErrorService;
         return res.status(errorResult.code).json({ message: errorResult.message });
     }
 
     const createResult = result as CreateSuccessService;
-    //playlists.push(createResult.data);
     return res.status(createResult.code).json(createResult.data);
 }
 
