@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
+import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
 import PlaylistList from "../../components/Playlists/PlaylistList";
 import { ENV } from "../../Config/env";
 import { getUser } from "../../Data/user";
@@ -10,7 +11,23 @@ const Playlists = () => {
     const [loading, setLoading] = useState(true);
     const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
     const [playlistTitle, setPlaylistTitle] = useState("");
+    const [creatingPlaylist, setCreatingPlaylist] = useState(false);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
+
+    async function crearPlaylist(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setCreatingPlaylist(true);
+
+        try {
+            const userId = await getUser();
+            await PostPlaylist({ title: playlistTitle.trim(), userId });
+            setPlaylistTitle("");
+        } catch (error) {
+            console.error("No s'ha pogut crear la playlist.", error);
+        } finally {
+            setCreatingPlaylist(false);
+        }
+    }
 
     useEffect(() => {
         let actiu = true;
@@ -48,7 +65,7 @@ const Playlists = () => {
         <main>
             <h1>Llistes de reproducció</h1>
             {loading && <p>Carregant les llistes...</p>}
-            <form onSubmit={(event: SubmitEvent<HTMLFormElement>) => event.preventDefault()}>
+            <form onSubmit={crearPlaylist}>
                 <input
                     type="text"
                     value={playlistTitle}
@@ -56,7 +73,7 @@ const Playlists = () => {
                     placeholder="Nom de la playlist"
                     required
                 />
-                <button type="submit" disabled={!playlistTitle.trim()}>
+                <button type="submit" disabled={!playlistTitle.trim() || creatingPlaylist}>
                     Crear
                 </button>
             </form>
