@@ -102,14 +102,7 @@ const Play = () => {
                 })
             });
 
-            if (response.status === 409) {
-                throw new Error("Aquesta cançó ja és dins la llista.");
-            }
-            if (!response.ok) {
-                throw new Error(`No s'ha pogut afegir la cançó (${response.status}).`);
-            }
 
-            setPlaylistAddMessage(`S'ha afegit "${selectedTrack.title}" a la llista.`);
             setPlaylistRefreshKey(playlistRefreshKey + 1);
         } catch (error) {
             setPlaylistAddError(
