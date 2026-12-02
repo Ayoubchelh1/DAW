@@ -23,6 +23,7 @@ const Play = () => {
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
     const [playlistsError, setPlaylistsError] = useState<string | null>(null);
     const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
+    const [playlistRefreshKey, setPlaylistRefreshKey] = useState(0);
     const [track, setTrack] = useState<TrackView>({
         id: "",
         title: "",
@@ -381,6 +382,7 @@ const Play = () => {
                         error={playlistsError}
                         selectedPlaylistId={selectedPlaylistId}
                         onSelectPlaylist={setSelectedPlaylistId}
+                        refreshKey={playlistRefreshKey}
                     />
                 </div>
                 {playlistAddError && <p role="alert">{playlistAddError}</p>}
