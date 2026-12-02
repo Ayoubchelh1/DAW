@@ -9,10 +9,18 @@ interface PlaylistListProps {
     error: string | null;
     selectedPlaylistId: string | null;
     onSelectPlaylist: (playlistId: string | null) => void;
+    onDeletePlaylist?: (playlistId: string) => void;
+    deletingPlaylistId?: string | null;
     refreshKey?: number;
 }
 
-function PlaylistList({ playlists, error, selectedPlaylistId, onSelectPlaylist, refreshKey = 0 }: PlaylistListProps) {
+function PlaylistList({
+    playlists,
+    error,
+    selectedPlaylistId,
+    onSelectPlaylist,
+    refreshKey = 0
+}: PlaylistListProps) {
     const [selectedTracks, setSelectedTracks] = useState<GETTrack[]>([]);
     const [tracksError, setTracksError] = useState<string | null>(null);
     const [loadingTracks, setLoadingTracks] = useState(false);

@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
+import { DeletePlaylist } from "../../APIManagement/Playlists/DeletePlaylist";
 import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
 import PlaylistList from "../../components/Playlists/PlaylistList";
 import { ENV } from "../../Config/env";
@@ -12,6 +13,7 @@ const Playlists = () => {
     const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
     const [playlistTitle, setPlaylistTitle] = useState("");
     const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+    const [deletingPlaylistId, setDeletingPlaylistId] = useState<string | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
@@ -28,6 +30,22 @@ const Playlists = () => {
             console.error("No s'ha pogut crear la playlist.", error);
         } finally {
             setCreatingPlaylist(false);
+        }
+    }
+
+    async function eliminarPlaylist(playlistId: string) {
+        setDeletingPlaylistId(playlistId);
+
+        try {
+            await DeletePlaylist(playlistId);
+            setPlaylists((llistes) => llistes.filter((llista) => llista.id !== playlistId));
+            if (selectedPlaylistId === playlistId) {
+                setSelectedPlaylistId(null);
+            }
+        } catch (error) {
+            console.error("No s'ha pogut eliminar la playlist.", error);
+        } finally {
+            setDeletingPlaylistId(null);
         }
     }
 
@@ -84,6 +102,8 @@ const Playlists = () => {
                 error={error}
                 selectedPlaylistId={selectedPlaylistId}
                 onSelectPlaylist={setSelectedPlaylistId}
+                onDeletePlaylist={(playlistId) => void eliminarPlaylist(playlistId)}
+                deletingPlaylistId={deletingPlaylistId}
             />
         </main>
     );
