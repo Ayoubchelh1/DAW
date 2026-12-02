@@ -44,15 +44,13 @@ export async function putPlaylistController(req: Request, res: Response): Promis
 
 
 
-export function deletePlaylistController(req: Request, res: Response): Response {
+export async function deletePlaylistController(req: Request, res: Response): Promise<Response> {
     const idPlaylist: string = req.params.id as string;
-    const result: DeleteSuccessService | ErrorService = deletePlaylist(idPlaylist);
+    const result: DeleteSuccessService | ErrorService = await deletePlaylist(idPlaylist);
     if (!result.success) {
         const errorResult = result as ErrorService;
         return res.status(errorResult.code).json({ message: errorResult.message });
     }
 
-    //const index: number = (result as DeleteSuccessService).index;
-    //playlists.splice(index, 1);
     return res.status(result.code).send();
 }
