@@ -110,6 +110,7 @@ const Play = () => {
             }
 
             setPlaylistAddMessage(`S'ha afegit "${selectedTrack.title}" a la llista.`);
+            setPlaylistRefreshKey(playlistRefreshKey + 1);
         } catch (error) {
             setPlaylistAddError(
                 error instanceof Error ? error.message : "No s'ha pogut afegir la cançó a la llista."
