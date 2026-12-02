@@ -72,6 +72,9 @@ Cos JSON:
 
 **Resultat obtingut:**
 
+- `POST /playlists`: codi HTTP `201 Created`, cos `1`.
+- `GET /playlists`: la resposta inclou la playlist «Prova playlist».
+
 [
 	{
 		"id": "03B37459-5188-409A-83C1-03C0EB912AA3",
