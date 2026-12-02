@@ -5,10 +5,8 @@
 **Petició a Insomnia:**
 
 ```http
-DELETE http://localhost:3000/playlists/{id}
+DELETE http://localhost:3000/playlists/03B37459-5188-409A-83C1-03C0EB912AA3
 ```
-
-Cal substituir `{id}` per l'identificador d'una playlist de prova.
 
 **Resultat esperat:**
 
@@ -18,7 +16,7 @@ Cal substituir `{id}` per l'identificador d'una playlist de prova.
 
 **Resultat obtingut:**
 
-- `DELETE /playlists/{id}`: codi HTTP `204 No Content`.
+- `DELETE /playlists/03B37459-5188-409A-83C1-03C0EB912AA3: codi HTTP `204 No Content`.
 - `GET /playlists`: la playlist ja no hi apareix.
 - No s'ha comprovat si les cançons de la playlist continuen al catàleg.
 
