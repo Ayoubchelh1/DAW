@@ -12,6 +12,7 @@ const Playlists = () => {
     const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
     const [playlistTitle, setPlaylistTitle] = useState("");
     const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
     async function crearPlaylist(event: SubmitEvent<HTMLFormElement>) {
@@ -22,6 +23,7 @@ const Playlists = () => {
             const userId = await getUser();
             await PostPlaylist({ title: playlistTitle.trim(), userId });
             setPlaylistTitle("");
+            setRefreshKey((key) => key + 1);
         } catch (error) {
             console.error("No s'ha pogut crear la playlist.", error);
         } finally {
@@ -59,7 +61,7 @@ const Playlists = () => {
         return () => {
             actiu = false;
         };
-    }, [apiBaseUrl]);
+    }, [apiBaseUrl, refreshKey]);
 
     return (
         <main>
