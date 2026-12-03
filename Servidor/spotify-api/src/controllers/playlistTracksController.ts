@@ -34,14 +34,15 @@ export async function postPlaylistTrackController(req: Request, res: Response): 
     return res.status(createResult.code).json(createResult.data);
 }
 
-export function deletePlaylistTrackController(req: Request, res: Response): Response {
-    const result: DeleteSuccessService | ErrorService = deletePlaylistTrack(req.params.id as string);
+export async function deletePlaylistTrackController(req: Request, res: Response): Promise<Response> {
+    const result: DeleteSuccessService | ErrorService = await deletePlaylistTrack(
+        req.params.playlistId as string,
+        req.params.trackId as string
+    );
     if (!result.success) {
         const errorResult = result as ErrorService;
         return res.status(errorResult.code).json({ message: errorResult.message });
     }
 
-    const deleteResult = result as DeleteSuccessService;
-    //playlistTracks.splice(deleteResult.index, 1);
-    return res.status(deleteResult.code).send();
+    return res.status(result.code).send();
 }
