@@ -71,11 +71,17 @@ export async function createPlaylistTrack(playlistTrack: PlaylistTrack): Promise
     return { success: true, code: 201, data: 1 };
 }
 
-export function deletePlaylistTrack(idPlaylistTrack: string): DeleteSuccessService | ErrorService {
-    const playlistTrackIndex: number = playlistTracks.findIndex(
-        (playlistTrack: PlaylistTrackBD) => playlistTrack.id === idPlaylistTrack
+export async function deletePlaylistTrack(playlistId: string, trackId: string): Promise<DeleteSuccessService | ErrorService> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("playlistId", sql.UniqueIdentifier, playlistId);
+    request.input("trackId", sql.UniqueIdentifier, trackId);
+
+    const result: IResult<number> = await request.query(
+        "DELETE FROM PlaylistTracks WHERE playlist_id = @playlistId AND track_id = @trackId"
     );
-    if (playlistTrackIndex === -1) {
+
+    if (result.rowsAffected[0] === 0) {
         return { success: false, code: 404, message: "PlaylistTrack not found" };
     }
 
