@@ -6,9 +6,17 @@ interface PlaylistTracksProps {
     tracks: GETTrack[];
     error: string | null;
     loading: boolean;
+    onRemoveTrack?: (trackId: string) => void;
 }
 
-function PlaylistTracks({ playlistId, playlistTitle, tracks, error, loading }: PlaylistTracksProps) {
+function PlaylistTracks({
+    playlistId,
+    playlistTitle,
+    tracks,
+    error,
+    loading,
+    onRemoveTrack
+}: PlaylistTracksProps) {
     return (
         <section
             className="playlist-tracks"
@@ -23,7 +31,18 @@ function PlaylistTracks({ playlistId, playlistTitle, tracks, error, loading }: P
             ) : tracks.length > 0 ? (
                 <ul>
                     {tracks.map((track) => (
-                        <li key={track.id}>{track.title} - {track.artist} - Likes: {track.totalLikes}</li>
+                        <li key={track.id}>
+                            {track.title} - {track.artist} - Likes: {track.totalLikes}{" "}
+                            {onRemoveTrack && (
+                                <button
+                                    type="button"
+                                    aria-label={`Eliminar ${track.title} de la playlist`}
+                                    onClick={() => onRemoveTrack(track.id)}
+                                >
+                                    Eliminar
+                                </button>
+                            )}
+                        </li>
                     ))}
                 </ul>
             ) : (
