@@ -30,7 +30,7 @@ const PlaylistManagment = () => {
             <ul>
                 {playlists.map((playlist) => (
                     <li key={playlist.id}>
-                        {playlist.title}
+                        {playlist.title} - {playlist.userId}
                     </li>
                 ))}
             </ul>
