@@ -58,7 +58,7 @@ export async function createPlaylistTrack(playlistTrack: PlaylistTrack): Promise
     }
 
     const existingResult = await request.query(
-        "SELECT id FROM PlaylistTracks WHERE playlist_id = @playlistId AND track_id = @trackId"
+        "SELECT track_id FROM PlaylistTracks WHERE playlist_id = @playlistId AND track_id = @trackId"
     );
     if (existingResult.recordset.length > 0) {
         return { success: false, code: 409, message: "Track is already in this playlist" };
