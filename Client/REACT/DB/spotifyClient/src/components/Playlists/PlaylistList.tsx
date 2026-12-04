@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
+import { DeletePlaylistTrack } from "../../APIManagement/Playlists/DeletePlaylistTrack";
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import { ENV } from "../../Config/env";
 import PlaylistTracks from "./PlaylistTracks";
@@ -69,6 +70,19 @@ function PlaylistList({
         onSelectPlaylist(playlistId);
     }
 
+    async function removeTrack(trackId: string) {
+        if (!selectedPlaylistId) {
+            return;
+        }
+
+        try {
+            await DeletePlaylistTrack(selectedPlaylistId, trackId);
+            setSelectedTracks((tracks) => tracks.filter((track) => track.id !== trackId));
+        } catch (error) {
+            console.error("No s'ha pogut treure la cançó de la playlist.", error);
+        }
+    }
+
     return (
         <>
             <section className="playlist-list" aria-labelledby="playlist-list-title">
@@ -120,6 +134,7 @@ function PlaylistList({
                     tracks={selectedTracks}
                     error={tracksError}
                     loading={loadingTracks}
+                    onRemoveTrack={(trackId) => void removeTrack(trackId)}
                 />
             )}
         </>
