@@ -12,12 +12,14 @@ import { ConnectionPool, IResult } from "mssql";
 import { getConnection } from "../config/database";
 import sql from "mssql";
 
-export async function getAllPlaylists(): Promise<PlaylistBD[]> {
+export async function getAllPlaylists(): Promise<(PlaylistBD & { userEmail: string })[]> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = "SELECT id, title, user_id AS userId FROM Playlist";
+    const queryText: string =
+        "SELECT p.id, p.title, p.user_id AS userId, u.email AS userEmail " +
+        "FROM Playlist p INNER JOIN [User] u ON p.user_id = u.id";
 
-    const result: IResult<PlaylistBD> = await request.query(queryText);
+    const result: IResult<PlaylistBD & { userEmail: string }> = await request.query(queryText);
     return result.recordset;
 }
 
