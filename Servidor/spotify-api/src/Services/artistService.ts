@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { artists } from "../data/artist/artist";
 import { Artist } from "../interfaces/artist/artist";
 import { ArtistBD } from "../interfaces/artist/artistBD";
@@ -28,7 +27,7 @@ export function getArtistById(idArtist: string): ArtistBD | undefined {
     return artists.find((artist: ArtistBD) => artist.id === idArtist);
 }
 
-export function createArtist(artist: Artist): CreateSuccessService | ArtistInvalidData {
+export async function createArtist(artist: Artist): Promise<CreateSuccessService | ArtistInvalidData> {
     if (
         !artist
         || typeof artist.artistName !== "string"
@@ -39,14 +38,28 @@ export function createArtist(artist: Artist): CreateSuccessService | ArtistInval
         return { success: false, code: 400, message: "invalid data or country" };
     }
 
-    const artistRecord: ArtistBD = {
-        id: randomUUID(),
-        artistName: artist.artistName.trim().replace(/\s+/g, " "),
-        realName: artist.realName.trim().replace(/\s+/g, " "),
-        country: getCanonicalCountry(artist.country)
-    };
+    const artistName: string = artist.artistName.trim().replace(/\s+/g, " ");
+    const realName: string = artist.realName.trim().replace(/\s+/g, " ");
+    const countryId: string = artist.country.trim();
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("countryIdText", sql.NVarChar(36), countryId);
 
-    return { success: true, code: 201, data: 1 };
+    const countryResult: IResult<{ id: string }> = await request.query(
+        "SELECT id FROM Country WHERE CONVERT(nvarchar(36), id) = @countryIdText"
+    );
+    if (countryResult.recordset.length === 0) {
+        return { success: false, code: 400, message: "invalid data or country" };
+    }
+
+    request.input("name", sql.NVarChar(150), realName);
+    request.input("pseudonym", sql.NVarChar(150), artistName);
+    request.input("countryId", sql.UniqueIdentifier, countryResult.recordset[0].id);
+    const result: IResult<number> = await request.query(
+        "INSERT INTO Artist (name, pseudonym, country_id) VALUES (@name, @pseudonym, @countryId)"
+    );
+
+    return { success: true, code: 201, data: result.rowsAffected[0] };
 }
 
 export function updateArtist(idArtist: string, artist: Artist): UpdateSuccessService<ArtistBD> | ArtistInvalidData {
