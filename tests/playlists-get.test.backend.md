@@ -12,30 +12,34 @@ GET http://localhost:3000/playlists
 
 - Codi HTTP: `200 OK`.
 - El cos és una llista de playlists.
-- Cada playlist conté `id`, `title` i `userId`.
+- Cada playlist conté `id`, `title`, `userId` i `userEmail`.
 
 **Resultat obtingut:**
 
 - Codi HTTP: `200 OK`.
-- La resposta conté tres playlists i totes pertanyen a l'usuari de prova.
-- Cos de la resposta:
+- La resposta conté playlists d'Ayoub i de l'usuari de prova.
+- Cada playlist inclou el correu del propietari.
+- Exemples de la resposta:
 
 ```json
 [
   {
-    "id": "664C6B5C-4D4E-43AA-AF4B-6525528BD742",
-    "title": "Playlist 2",
-    "userId": "1C1DA739-8ABA-461B-B38B-701C25A3AB59"
+    "id": "F99A67DC-8170-4AFF-BFA5-5662087A3D99",
+    "title": "prova",
+    "userId": "1C1DA739-8ABA-461B-B38B-701C25A3AB59",
+    "userEmail": "ayoubchelh@gmail.com"
   },
   {
-    "id": "F7DB70A6-6D73-4E6A-900E-A6F3D78F7932",
-    "title": "Playlist 1",
-    "userId": "1C1DA739-8ABA-461B-B38B-701C25A3AB59"
+    "id": "CF7C5DB0-0D90-43A1-8962-5DB6ACFA987C",
+    "title": "Playlist de prova 2",
+    "userId": "82B42038-E418-40D1-A9FE-66791D6E374F",
+    "userEmail": "provausuari@gmail.com"
   },
   {
-    "id": "6D1D04A2-6C54-40C3-84F6-DB16D558E821",
-    "title": "playlist 1",
-    "userId": "1C1DA739-8ABA-461B-B38B-701C25A3AB59"
+    "id": "7F3E38FC-5B90-4B70-800A-84632CA84976",
+    "title": "Playlist de prova 1",
+    "userId": "82B42038-E418-40D1-A9FE-66791D6E374F",
+    "userEmail": "provausuari@gmail.com"
   }
 ]
 ```

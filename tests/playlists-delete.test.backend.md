@@ -5,19 +5,19 @@
 **Petició a Insomnia:**
 
 ```http
-DELETE http://localhost:3000/playlists/03B37459-5188-409A-83C1-03C0EB912AA3
+DELETE http://localhost:3000/playlists/CF7C5DB0-0D90-43A1-8962-5DB6ACFA987C
 ```
 
 **Resultat esperat:**
 
 - Codi HTTP: `204 No Content`.
 - En consultar de nou `GET http://localhost:3000/playlists`, la playlist ja no hi apareix.
-- Si la playlist tenia cançons, aquestes continuen al catàleg general (`GET /tracks`).
+- Les cançons de la playlist continuen al catàleg general (`GET /tracks/:id`).
 
 **Resultat obtingut:**
 
-- `DELETE /playlists/03B37459-5188-409A-83C1-03C0EB912AA3: codi HTTP `204 No Content`.
+- `DELETE /playlists/CF7C5DB0-0D90-43A1-8962-5DB6ACFA987C`: codi HTTP `204 No Content`.
 - `GET /playlists`: la playlist ja no hi apareix.
-- No s'ha comprovat si les cançons de la playlist continuen al catàleg.
+- `GET /tracks/F3FE14F6-7F6A-4CB0-9F66-43101660293C`: la cançó «Prova» continua al catàleg.
 
-**Prova satisfactòria:** sí, per a l'eliminació de la playlist; la conservació de les cançons no s'ha verificat.
+**Prova satisfactòria:** sí.
