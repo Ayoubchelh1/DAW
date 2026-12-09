@@ -20,8 +20,8 @@ export function getArtistsByIdController(req: Request, res: Response): Response 
     return res.status(200).json(artist);
 }
 
-export function postArtistsController(req: Request, res: Response): Response {
-    const result: CreateSuccessService | ArtistInvalidData = createArtist(req.body);
+export async function postArtistsController(req: Request, res: Response): Promise<Response> {
+    const result: CreateSuccessService | ArtistInvalidData = await createArtist(req.body);
     if (!result.success) {
         const errorResult = result as ArtistInvalidData;
         return res.status(errorResult.code).json({ message: errorResult.message });
