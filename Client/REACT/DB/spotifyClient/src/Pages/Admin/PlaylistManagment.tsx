@@ -46,7 +46,7 @@ const PlaylistManagment = () => {
             <ul>
                 {playlists.map((playlist) => (
                     <li key={playlist.id}>
-                        {playlist.title} - {playlist.userId}{" "}
+                        {playlist.title} - {playlist.userEmail}{" "}
                         <button type="button" onClick={() => void eliminarPlaylist(playlist.id)}>
                             Eliminar
                         </button>
