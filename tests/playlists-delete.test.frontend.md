@@ -23,3 +23,26 @@
 - Les cançons continuen al catàleg.
 
 **Prova satisfactòria:** sí.
+
+## Prova d'eliminació des de la gestió d'admin
+
+**Passos:**
+
+1. Obrir `/Admin` i entrar a «Gestió de llistes de reproducció».
+2. Comprovar que es mostren playlists de diferents usuaris amb el correu del propietari.
+3. Eliminar la playlist «Playlist de prova 1» de `provausuari@gmail.com`.
+4. Comprovar que aquesta playlist desapareix i que les altres continuen a la llista.
+
+**Resultat esperat:**
+
+- Es mostren playlists de tots els usuaris amb el correu del propietari.
+- La playlist seleccionada desapareix després d'eliminar-la.
+- Les altres playlists no s'eliminen.
+
+**Resultat obtingut:**
+
+- S'han mostrat playlists d'usuaris diferents amb el correu del propietari.
+- «Playlist de prova 1» de `provausuari@gmail.com` s'ha eliminat correctament.
+- Les altres playlists continuen a la llista.
+
+**Prova satisfactòria:** sí.
