@@ -29,7 +29,13 @@ export function getArtistById(idArtist: string): ArtistBD | undefined {
 }
 
 export function createArtist(artist: Artist): CreateSuccessService | ArtistInvalidData {
-    if (!isValidArtist(artist)) {
+    if (
+        !artist
+        || typeof artist.artistName !== "string"
+        || typeof artist.realName !== "string"
+        || typeof artist.country !== "string"
+        || !isValidArtist(artist)
+    ) {
         return { success: false, code: 400, message: "invalid data or country" };
     }
 
