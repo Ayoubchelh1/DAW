@@ -6,9 +6,15 @@ import { CreateSuccessService } from "../interfaces/error/createSuccessService";
 import { ErrorService } from "../interfaces/error/trackInvalidData";
 import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
 import { isValidCountry } from "../validatos/country.validator";
+import { ConnectionPool, IResult } from "mssql";
+import sql from "mssql";
+import { getConnection } from "../config/database";
 
-export function getAllCountries(): CountryBD[] {
-    return countries;
+export async function getAllCountries(): Promise<CountryBD[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const result: IResult<CountryBD[]> = await request.query("SELECT * FROM Country");
+    return result.recordset;
 }
 
 export function getCountryById(idCountry: string): CountryBD | undefined {
