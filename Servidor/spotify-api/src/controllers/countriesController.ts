@@ -6,8 +6,8 @@ import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
 import { createCountry, getAllCountries, getCountryById, updateCountry } from "../Services/countryService";
 import { Response, Request } from "express";
 
-export function getAllCountriesController(_req: Request, res: Response): Response {
-    return res.status(200).json(getAllCountries());
+export async function getAllCountriesController(_req: Request, res: Response): Promise<Response> {
+    return res.status(200).json(await getAllCountries());
 }
 
 export function getCountriesByIdController(req: Request, res: Response): Response {
