@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import type { GETArtist } from "../../APIManagement/Artists/Interfaces/Artists";
+import type { ArtistCreate } from "../../APIManagement/Artists/Interfaces/ArtistCreate";
+import { PostArtist } from "../../APIManagement/Artists/PostArtist";
+import AddArtistForm from "../../components/Artists/AddArtistForm";
 import { ENV } from "../../Config/env";
 
 const ArtistManagment = () => {
     const [artists, setArtists] = useState<GETArtist[]>([]);
-    const [, setCountries] = useState<{ id: string; name: string }[]>([]);
+    const [countries, setCountries] = useState<{ id: string; name: string }[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
@@ -37,9 +40,24 @@ const ArtistManagment = () => {
         void carregarArtistes();
     }, [apiBaseUrl]);
 
+    async function afegirArtista(artist: ArtistCreate): Promise<void> {
+        setError(null);
+
+        try {
+            const response = await PostArtist(artist);
+            if (!response.ok) {
+                const resultat: { message?: string } = await response.json() as { message?: string };
+                throw new Error(resultat.message ?? `Error afegint l'artista (${response.status}).`);
+            }
+        } catch (error) {
+            setError(error instanceof Error ? error.message : "No s'ha pogut afegir l'artista.");
+        }
+    }
+
     return (
         <main>
             <h1>Gestió d'artistes</h1>
+            <AddArtistForm countries={countries} submit={afegirArtista} />
             {loading ? (
                 <p>Carregant artistes...</p>
             ) : error ? (
