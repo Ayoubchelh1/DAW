@@ -5,7 +5,7 @@ import { CreateSuccessService } from "../interfaces/error/createSuccessService";
 import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
 import { ArtistInvalidData } from "../interfaces/error/artistInvalidData";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
-import { getCanonicalCountry, isValidArtist } from "../validatos/artist.validator";
+import { isValidArtist } from "../validatos/artist.validator";
 import { ConnectionPool, IResult } from "mssql";
 import sql from "mssql";
 import { getConnection } from "../config/database";
@@ -63,21 +63,16 @@ export async function createArtist(artist: Artist): Promise<CreateSuccessService
 }
 
 export function updateArtist(idArtist: string, artist: Artist): UpdateSuccessService<ArtistBD> | ArtistInvalidData {
-    const artistIndex: number = artists.findIndex((artist: ArtistBD) => artist.id === idArtist);
-    if (artistIndex === -1) {
-        return { success: false, code: 404, message: "Artist not found" };
-    }
-
-    if (!isValidArtist(artist)) {
+    if (
+        !artist
+        || typeof idArtist !== "string"
+        || typeof artist.artistName !== "string"
+        || typeof artist.realName !== "string"
+        || typeof artist.country !== "string"
+        || !isValidArtist(artist)
+    ) {
         return { success: false, code: 400, message: "invalid data or country" };
     }
-
-    const updatedArtist: ArtistBD = {
-        id: idArtist,
-        artistName: artist.artistName.trim().replace(/\s+/g, " "),
-        realName: artist.realName.trim().replace(/\s+/g, " "),
-        country: getCanonicalCountry(artist.country)
-    };
 
     return { success: true, code: 200, data: 1 };
 }
