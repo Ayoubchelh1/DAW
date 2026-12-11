@@ -49,6 +49,13 @@ const ArtistManagment = () => {
                 const resultat: { message?: string } = await response.json() as { message?: string };
                 throw new Error(resultat.message ?? `Error afegint l'artista (${response.status}).`);
             }
+
+            const artistsResponse = await fetch(`${apiBaseUrl}/artists`);
+            if (!artistsResponse.ok) {
+                throw new Error(`L'artista s'ha desat, però no s'ha pogut actualitzar el llistat (${artistsResponse.status}).`);
+            }
+
+            setArtists(await artistsResponse.json() as GETArtist[]);
         } catch (error) {
             setError(error instanceof Error ? error.message : "No s'ha pogut afegir l'artista.");
         }
