@@ -4,6 +4,7 @@ import { ENV } from "../../Config/env";
 
 const ArtistManagment = () => {
     const [artists, setArtists] = useState<GETArtist[]>([]);
+    const [, setCountries] = useState<{ id: string; name: string }[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
@@ -11,16 +12,22 @@ const ArtistManagment = () => {
     useEffect(() => {
         async function carregarArtistes() {
             try {
-                const response = await fetch(`${apiBaseUrl}/artists`);
-                if (!response.ok) {
-                    throw new Error(`Error carregant els artistes (${response.status}).`);
+                const [artistsResponse, countriesResponse] = await Promise.all([
+                    fetch(`${apiBaseUrl}/artists`),
+                    fetch(`${apiBaseUrl}/countries`)
+                ]);
+                if (!artistsResponse.ok) {
+                    throw new Error(`Error carregant els artistes (${artistsResponse.status}).`);
+                }
+                if (!countriesResponse.ok) {
+                    throw new Error(`Error carregant els països (${countriesResponse.status}).`);
                 }
 
-                const dades: GETArtist[] = await response.json() as GETArtist[];
-                setArtists(dades);
+                setArtists(await artistsResponse.json() as GETArtist[]);
+                setCountries(await countriesResponse.json() as { id: string; name: string }[]);
             } catch (error) {
                 setError(
-                    error instanceof Error ? error.message : "No s'han pogut carregar els artistes."
+                    error instanceof Error ? error.message : "No s'han pogut carregar les dades."
                 );
             } finally {
                 setLoading(false);
