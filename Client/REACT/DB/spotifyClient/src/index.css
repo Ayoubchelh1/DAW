@@ -1,0 +1,26 @@
+:root {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: #f4f4f4;
+    background: #000000;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(150deg, rgba(29, 185, 84, 0.07), transparent 22rem),
+        #121212;
+}
