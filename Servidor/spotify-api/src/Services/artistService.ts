@@ -62,7 +62,7 @@ export async function createArtist(artist: Artist): Promise<CreateSuccessService
     return { success: true, code: 201, data: result.rowsAffected[0] };
 }
 
-export function updateArtist(idArtist: string, artist: Artist): UpdateSuccessService<ArtistBD> | ArtistInvalidData {
+export async function updateArtist(idArtist: string, artist: Artist): Promise<UpdateSuccessService<ArtistBD> | ArtistInvalidData> {
     if (
         !artist
         || typeof idArtist !== "string"
@@ -71,6 +71,18 @@ export function updateArtist(idArtist: string, artist: Artist): UpdateSuccessSer
         || typeof artist.country !== "string"
         || !isValidArtist(artist)
     ) {
+        return { success: false, code: 400, message: "invalid data or country" };
+    }
+
+    const countryId: string = artist.country.trim();
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("countryIdText", sql.NVarChar(36), countryId);
+
+    const countryResult: IResult<{ id: string }> = await request.query(
+        "SELECT id FROM Country WHERE CONVERT(nvarchar(36), id) = @countryIdText"
+    );
+    if (countryResult.recordset.length === 0) {
         return { success: false, code: 400, message: "invalid data or country" };
     }
 

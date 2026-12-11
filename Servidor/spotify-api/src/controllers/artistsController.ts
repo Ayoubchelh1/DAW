@@ -32,10 +32,10 @@ export async function postArtistsController(req: Request, res: Response): Promis
     return res.status(createResult.code).json(createResult);
 }
 
-export function putArtistsController(req: Request, res: Response): Response {
+export async function putArtistsController(req: Request, res: Response): Promise<Response> {
     const idArtist: string = req.params.id as string;
 
-    const result: UpdateSuccessService<ArtistBD> | ArtistInvalidData = updateArtist(idArtist, req.body);
+    const result: UpdateSuccessService<ArtistBD> | ArtistInvalidData = await updateArtist(idArtist, req.body);
     if (!result.success) {
         const errorResult = result as ArtistInvalidData;
         return res.status(errorResult.code).json({ message: errorResult.message });
