@@ -86,6 +86,21 @@ export async function updateArtist(idArtist: string, artist: Artist): Promise<Up
         return { success: false, code: 400, message: "invalid data or country" };
     }
 
+    const artistName: string = artist.artistName.trim().replace(/\s+/g, " ");
+    const realName: string = artist.realName.trim().replace(/\s+/g, " ");
+
+    request.input("artistId", sql.NVarChar(36), idArtist);
+    request.input("name", sql.NVarChar(150), realName);
+    request.input("pseudonym", sql.NVarChar(150), artistName);
+    request.input("countryId", sql.UniqueIdentifier, countryResult.recordset[0].id);
+
+    const result: IResult<number> = await request.query(
+        "UPDATE Artist SET name = @name, pseudonym = @pseudonym, country_id = @countryId WHERE CONVERT(nvarchar(36), id) = @artistId"
+    );
+    if (result.rowsAffected[0] === 0) {
+        return { success: false, code: 404, message: "Artist not found" };
+    }
+
     return { success: true, code: 200, data: 1 };
 }
 
