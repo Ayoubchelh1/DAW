@@ -27,6 +27,19 @@ const EditArtistForm = (props: EditArtistFormProps) => {
                         />
                     </label>
                 </p>
+                <p>
+                    <label>
+                        País:
+                        <select name="country" defaultValue={props.artist.country_id} required>
+                            <option value="">Tria un país</option>
+                            {props.countries.map((country) => (
+                                <option key={country.id} value={country.id}>
+                                    {country.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                </p>
             </form>
         </>
     );
