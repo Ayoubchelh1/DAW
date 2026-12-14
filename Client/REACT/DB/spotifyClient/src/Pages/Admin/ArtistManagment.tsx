@@ -3,11 +3,14 @@ import type { GETArtist } from "../../APIManagement/Artists/Interfaces/Artists";
 import type { ArtistCreate } from "../../APIManagement/Artists/Interfaces/ArtistCreate";
 import { PostArtist } from "../../APIManagement/Artists/PostArtist";
 import AddArtistForm from "../../components/Artists/AddArtistForm";
+import EditArtistForm from "../../components/Artists/EditArtistForm";
+import { PutArtist } from "../../APIManagement/Artists/PutArtist";
 import { ENV } from "../../Config/env";
 
 const ArtistManagment = () => {
     const [artists, setArtists] = useState<GETArtist[]>([]);
     const [countries, setCountries] = useState<{ id: string; name: string }[]>([]);
+    const [artistToEdit, setArtistToEdit] = useState<GETArtist | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
@@ -61,10 +64,44 @@ const ArtistManagment = () => {
         }
     }
 
+    async function editarArtista(artist: ArtistCreate): Promise<void> {
+        if (!artistToEdit) {
+            return;
+        }
+
+        setError(null);
+        try {
+            const response = await PutArtist(artistToEdit.id, artist);
+            if (!response.ok) {
+                const resultat: { message?: string } = await response.json() as { message?: string };
+                throw new Error(resultat.message ?? `Error editant l'artista (${response.status}).`);
+            }
+
+            const artistsResponse = await fetch(`${apiBaseUrl}/artists`);
+            if (!artistsResponse.ok) {
+                throw new Error(`L'artista s'ha desat, però no s'ha pogut actualitzar el llistat (${artistsResponse.status}).`);
+            }
+
+            setArtists(await artistsResponse.json() as GETArtist[]);
+            setArtistToEdit(null);
+        } catch (error) {
+            setError(error instanceof Error ? error.message : "No s'ha pogut editar l'artista.");
+        }
+    }
+
     return (
         <main>
             <h1>Gestió d'artistes</h1>
             <AddArtistForm countries={countries} submit={afegirArtista} />
+            {artistToEdit && (
+                <EditArtistForm
+                    key={artistToEdit.id}
+                    artist={artistToEdit}
+                    countries={countries}
+                    submit={editarArtista}
+                    cancel={() => setArtistToEdit(null)}
+                />
+            )}
             {loading ? (
                 <p>Carregant artistes...</p>
             ) : error ? (
@@ -74,6 +111,9 @@ const ArtistManagment = () => {
                     {artists.map((artist) => (
                         <li key={artist.id}>
                             {artist.name}
+                            <button type="button" onClick={() => setArtistToEdit(artist)}>
+                                Edita
+                            </button>
                         </li>
                     ))}
                 </ul>
