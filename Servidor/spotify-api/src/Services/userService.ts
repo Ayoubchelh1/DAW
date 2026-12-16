@@ -81,10 +81,14 @@ export function updateUser(idUser: string, user: User): UpdateSuccessService<Use
     return { success: true, code: 200, data: 1 };
 }
 
-export function deleteUser(idUser: string): DeleteSuccessService | ErrorService {
-    const userIndex: number = users.findIndex((user: UserBD) => user.id === idUser);
+export async function deleteUser(idUser: string): Promise<DeleteSuccessService | ErrorService> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("id", sql.UniqueIdentifier, idUser);
 
-    if (userIndex === -1) {
+    const result: IResult<number> = await request.query("DELETE FROM [User] WHERE id = @id");
+
+    if (result.rowsAffected[0] === 0) {
         return { success: false, code: 404, message: "User not found" };
     }
 
