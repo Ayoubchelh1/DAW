@@ -52,6 +52,7 @@ const HistoryManagment = () => {
                             <th>Data</th>
                             <th>Usuari</th>
                             <th>Cançó</th>
+                            <th>Artista</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,7 +64,8 @@ const HistoryManagment = () => {
                                 <tr key={record.id}>
                                     <td>{new Date(record.date).toLocaleString()}</td>
                                     <td>{user?.email ?? record.user}</td>
-                                    <td>{track ? `${track.title} - ${track.artist}` : record.track}</td>
+                                    <td>{track?.title ?? record.track}</td>
+                                    <td>{track?.artist ?? "—"}</td>
                                 </tr>
                             );
                         })}

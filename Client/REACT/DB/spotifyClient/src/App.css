@@ -254,6 +254,60 @@ main li button {
     flex-shrink: 0;
 }
 
+main > table {
+    width: 100%;
+    border: 1px solid #2b2b2b;
+    border-radius: 14px;
+    border-spacing: 0;
+    overflow: hidden;
+    background: #181818;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+main > table thead {
+    background: #242424;
+}
+
+main > table th {
+    padding: 16px 20px;
+    border-bottom: 1px solid #343434;
+    color: #b3b3b3;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+main > table td {
+    padding: 15px 20px;
+    border-bottom: 1px solid #292929;
+    color: #e5e5e5;
+    line-height: 1.45;
+    text-align: left;
+}
+
+main > table tbody tr {
+    transition: background 150ms ease;
+}
+
+main > table tbody tr:nth-child(even) {
+    background: #1d1d1d;
+}
+
+main > table tbody tr:hover {
+    background: #292929;
+}
+
+main > table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+main > table td:first-child {
+    color: #b3b3b3;
+    white-space: nowrap;
+}
+
 .library-panels {
     width: min(54%, 500px);
     margin: 0 0 20px auto;
@@ -344,5 +398,16 @@ main li button {
     .library-panels {
         width: 100%;
         margin-left: 0;
+    }
+
+    main > table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    main > table th,
+    main > table td {
+        padding: 12px 14px;
     }
 }
