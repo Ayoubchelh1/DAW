@@ -47,8 +47,8 @@ export function putUsersController(req: Request, res: Response): Response {
     return res.status(updateResult.code).json(updateResult.data);
 }
 
-export function deleteUsersController(req: Request, res: Response): Response {
-    const result: DeleteSuccessService | ErrorService = deleteUser(req.params.id as string);
+export async function deleteUsersController(req: Request, res: Response): Promise<Response> {
+    const result: DeleteSuccessService | ErrorService = await deleteUser(req.params.id as string);
 
     if (!result.success) {
         const errorResult = result as ErrorService;
