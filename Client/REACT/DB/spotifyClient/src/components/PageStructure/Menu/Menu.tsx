@@ -25,6 +25,7 @@ const Menu = () => {
                     <Link to="/SongManagment">Gestió de cançons</Link>
                     <Link to="/PlaylistManagment">Gestió de llistes de reproducció</Link>
                     <Link to="/ArtistManagment">Gestió d'artistes</Link>
+                    <Link to="/UserManagment">Gestió d'usuaris</Link>
                     <Link to="/">Inici</Link>
                 </section>
             </main>
@@ -39,6 +40,7 @@ const Menu = () => {
         location.pathname === "/SongManagment"
         || location.pathname === "/PlaylistManagment"
         || location.pathname === "/ArtistManagment"
+        || location.pathname === "/UserManagment"
     ) {
         return <nav><Link to="/Admin">Tornar a Admin</Link></nav>;
     }
