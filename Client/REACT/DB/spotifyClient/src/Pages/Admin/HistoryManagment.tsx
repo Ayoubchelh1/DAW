@@ -1,21 +1,34 @@
 import { useEffect, useState } from "react";
 import type { GETHistory } from "../../APIManagement/History/Interfaces/HistoryCreate";
 import { GetHistory } from "../../APIManagement/History/GetHistory";
+import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import type { GETUser } from "../../APIManagement/Users/Interfaces/Users";
 import { GetUsers } from "../../APIManagement/Users/GetUsers";
+import { ENV } from "../../Config/env";
 
 const HistoryManagment = () => {
     const [history, setHistory] = useState<GETHistory[]>([]);
     const [users, setUsers] = useState<GETUser[]>([]);
+    const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const apiBaseUrl = ENV.API_BASE_URL.replace(/\/+$/, "");
 
     useEffect(() => {
         async function carregarHistorial() {
             try {
-                const [historyRecords, userRecords] = await Promise.all([GetHistory(), GetUsers()]);
+                const [historyRecords, userRecords, tracksResponse] = await Promise.all([
+                    GetHistory(),
+                    GetUsers(),
+                    fetch(`${apiBaseUrl}/tracks`)
+                ]);
+                if (!tracksResponse.ok) {
+                    throw new Error(`Error carregant les cançons (${tracksResponse.status}).`);
+                }
+
                 setHistory(historyRecords);
                 setUsers(userRecords);
+                setTracks(await tracksResponse.json() as GETTrack[]);
             } catch (error) {
                 setError(error instanceof Error ? error.message : "No s'ha pogut carregar l'historial.");
             } finally {
@@ -24,7 +37,7 @@ const HistoryManagment = () => {
         }
 
         void carregarHistorial();
-    }, []);
+    }, [apiBaseUrl]);
 
     return (
         <main>
@@ -34,11 +47,18 @@ const HistoryManagment = () => {
                 <p>Carregant l'historial...</p>
             ) : history.length > 0 ? (
                 <ul>
-                    {history.map((record) => (
-                        <li key={record.id}>
-                            {new Date(record.date).toLocaleString()} — {users.find((user) => user.id === record.user)?.email ?? record.user} — {record.track}
-                        </li>
-                    ))}
+                    {history.map((record) => {
+                        const user = users.find((item) => item.id === record.user);
+                        const track = tracks.find((item) => item.id === record.track);
+
+                        return (
+                            <li key={record.id}>
+                                {new Date(record.date).toLocaleString()} — {user?.email ?? record.user} — {track
+                                    ? `${track.title} - ${track.artist}`
+                                    : record.track}
+                            </li>
+                        );
+                    })}
                 </ul>
             ) : (
                 <p>No hi ha reproduccions a l'historial.</p>
