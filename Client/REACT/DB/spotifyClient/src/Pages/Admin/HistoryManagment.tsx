@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
 import type { GETHistory } from "../../APIManagement/History/Interfaces/HistoryCreate";
 import { GetHistory } from "../../APIManagement/History/GetHistory";
+import type { GETUser } from "../../APIManagement/Users/Interfaces/Users";
+import { GetUsers } from "../../APIManagement/Users/GetUsers";
 
 const HistoryManagment = () => {
     const [history, setHistory] = useState<GETHistory[]>([]);
+    const [users, setUsers] = useState<GETUser[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         async function carregarHistorial() {
             try {
-                setHistory(await GetHistory());
+                const [historyRecords, userRecords] = await Promise.all([GetHistory(), GetUsers()]);
+                setHistory(historyRecords);
+                setUsers(userRecords);
             } catch (error) {
                 setError(error instanceof Error ? error.message : "No s'ha pogut carregar l'historial.");
             } finally {
@@ -31,7 +36,7 @@ const HistoryManagment = () => {
                 <ul>
                     {history.map((record) => (
                         <li key={record.id}>
-                            {new Date(record.date).toLocaleString()} — {record.user} — {record.track}
+                            {new Date(record.date).toLocaleString()} — {users.find((user) => user.id === record.user)?.email ?? record.user} — {record.track}
                         </li>
                     ))}
                 </ul>
