@@ -239,11 +239,19 @@ main li {
     min-height: 64px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
     padding: 14px 16px;
     border: 1px solid #282828;
     border-radius: 10px;
     color: #dedede;
     background: #181818;
+}
+
+main li button {
+    flex-shrink: 0;
 }
 
 .library-panels {
