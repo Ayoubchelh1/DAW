@@ -9,6 +9,7 @@ import SongManagment from './Pages/Admin/SongManagment'
 import PlaylistManagment from './Pages/Admin/PlaylistManagment'
 import ArtistManagment from './Pages/Admin/ArtistManagment'
 import UserManagment from './Pages/Admin/UserManagment'
+import HistoryManagment from './Pages/Admin/HistoryManagment'
 
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="/PlaylistManagment" element={<><Menu /><PlaylistManagment /></>}></Route>
         <Route path="/ArtistManagment" element={<><Menu /><ArtistManagment /></>}></Route>
         <Route path="/UserManagment" element={<><Menu /><UserManagment /></>}></Route>
+        <Route path="/HistoryManagment" element={<><Menu /><HistoryManagment /></>}></Route>
       </Routes>
     </BrowserRouter>
   )
