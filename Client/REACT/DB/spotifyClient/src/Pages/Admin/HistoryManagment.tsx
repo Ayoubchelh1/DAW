@@ -46,20 +46,29 @@ const HistoryManagment = () => {
             {loading ? (
                 <p>Carregant l'historial...</p>
             ) : history.length > 0 ? (
-                <ul>
-                    {history.map((record) => {
-                        const user = users.find((item) => item.id === record.user);
-                        const track = tracks.find((item) => item.id === record.track);
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Usuari</th>
+                            <th>Cançó</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {history.map((record) => {
+                            const user = users.find((item) => item.id === record.user);
+                            const track = tracks.find((item) => item.id === record.track);
 
-                        return (
-                            <li key={record.id}>
-                                {new Date(record.date).toLocaleString()} — {user?.email ?? record.user} — {track
-                                    ? `${track.title} - ${track.artist}`
-                                    : record.track}
-                            </li>
-                        );
-                    })}
-                </ul>
+                            return (
+                                <tr key={record.id}>
+                                    <td>{new Date(record.date).toLocaleString()}</td>
+                                    <td>{user?.email ?? record.user}</td>
+                                    <td>{track ? `${track.title} - ${track.artist}` : record.track}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
             ) : (
                 <p>No hi ha reproduccions a l'historial.</p>
             )}
