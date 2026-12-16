@@ -83,14 +83,30 @@ export function updateUser(idUser: string, user: User): UpdateSuccessService<Use
 
 export async function deleteUser(idUser: string): Promise<DeleteSuccessService | ErrorService> {
     const pool: ConnectionPool = await getConnection();
-    const request: sql.Request = pool.request();
-    request.input("id", sql.UniqueIdentifier, idUser);
+    const transaction = new sql.Transaction(pool);
+    await transaction.begin();
 
-    const result: IResult<number> = await request.query("DELETE FROM [User] WHERE id = @id");
+    try {
+        const request: sql.Request = new sql.Request(transaction);
+        request.input("id", sql.UniqueIdentifier, idUser);
 
-    if (result.rowsAffected[0] === 0) {
-        return { success: false, code: 404, message: "User not found" };
+        await request.query(
+            "DELETE FROM PlaylistTracks WHERE playlist_id IN (SELECT id FROM Playlist WHERE user_id = @id)"
+        );
+        await request.query("DELETE FROM Playlist WHERE user_id = @id");
+        await request.query("DELETE FROM History WHERE user_id = @id");
+        await request.query("DELETE FROM Likes WHERE user_id = @id");
+        const result: IResult<number> = await request.query("DELETE FROM [User] WHERE id = @id");
+
+        await transaction.commit();
+
+        if (result.rowsAffected[0] === 0) {
+            return { success: false, code: 404, message: "User not found" };
+        }
+
+        return { success: true, code: 204 };
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
     }
-
-    return { success: true, code: 204 };
 }
