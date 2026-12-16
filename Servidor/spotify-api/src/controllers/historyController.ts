@@ -7,8 +7,8 @@ import { History } from "../interfaces/history/history";
 import { HistoryBD } from "../interfaces/history/historyBD";
 import { createHistory, getAllHistory, getHistoryById, getHistoryByUser, updateHistory } from "../Services/historyService";
 
-export function getAllHistoryController(_req: Request, res: Response): Response {
-    return res.status(200).json(getAllHistory());
+export async function getAllHistoryController(_req: Request, res: Response): Promise<Response> {
+    return res.status(200).json(await getAllHistory());
 }
 
 export async function getHistoryByUserController(req: Request, res: Response): Promise<Response> {
