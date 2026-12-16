@@ -18,8 +18,14 @@ interface UserHistory {
     date: Date;
 }
 
-export function getAllHistory(): HistoryBD[] {
-    return history;
+export async function getAllHistory(): Promise<HistoryBD[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const queryText: string =
+        "SELECT id, user_id AS [user], track_id AS track, [date] FROM History ORDER BY [date] DESC";
+
+    const result: IResult<HistoryBD> = await request.query(queryText);
+    return result.recordset;
 }
 
 export async function getHistoryByUser(userId: string): Promise<UserHistory[]> {
