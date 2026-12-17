@@ -13,6 +13,9 @@ DELETE http://localhost:3000/playlists/00000000-0000-0000-0000-000000000000
 - Codi HTTP: `404 Not Found`.
 - El cos indica que no s'ha trobat la playlist.
 
-**Resultat obtingut:** pendent de provar a Insomnia.
+**Resultat obtingut amb Insomnia (2026-12-17):**
 
-**Prova satisfactòria:** pendent.
+- Codi HTTP: `404 Not Found`.
+- Cos de la resposta: `{"message":"Playlist not found"}`.
+
+**Prova satisfactòria:** sí.

@@ -24,6 +24,9 @@ Cos JSON:
 - Codi HTTP: `400 Bad Request`.
 - El cos indica que les dades o el país no són vàlids.
 
-**Resultat obtingut:** pendent de provar a Insomnia.
+**Resultat obtingut amb Insomnia (2026-12-17):**
 
-**Prova satisfactòria:** pendent.
+- Codi HTTP: `400 Bad Request`.
+- Cos de la resposta: `{"message":"invalid data or country"}`.
+
+**Prova satisfactòria:** sí.
