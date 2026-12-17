@@ -215,4 +215,6 @@ GET http://localhost:3000/history/user/1C1DA739-8ABA-461B-B38B-701C25A3AB59
 
 **Prova satisfactòria:** sí.
 
-> El resultat anterior d'aquest cas es va obtenir amb `curl`; encara queda pendent repetir aquesta ruta concreta amb Insomnia.
+**Repetició amb Insomnia (2026-12-17):** `200 OK`. La resposta és una llista no buida; els registres contenen `id`, `user`, `track` i `date`, i el camp `user` coincideix amb l'identificador consultat.
+
+**Prova amb Insomnia satisfactòria:** sí.
