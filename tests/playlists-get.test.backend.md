@@ -45,3 +45,5 @@ GET http://localhost:3000/playlists
 ```
 
 **Prova satisfactòria:** sí.
+
+**Repetició amb Insomnia (2026-12-16):** `GET /playlists` ha retornat `200 OK` i una llista de playlists amb les dades dels propietaris.
