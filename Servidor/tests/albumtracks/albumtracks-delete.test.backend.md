@@ -3,7 +3,7 @@
 ## Cas correcte
 
 ```http
-DELETE http://localhost:3000/albumtracks/ID_DE_RELACIO
+DELETE http://localhost:3000/albumtracks/1C1DA739-8ABA-461B-B38B-701C25A3AB59
 ```
 
 **Resultat esperat:** `204 No Content`, si l'identificador existeix.
@@ -15,7 +15,7 @@ DELETE http://localhost:3000/albumtracks/ID_DE_RELACIO
 ## Cas erroni
 
 ```http
-DELETE http://localhost:3000/albumtracks/no-existeix
+DELETE http://localhost:3000/albumtracks/1C1DA739-8ABA-461B-0000-701C25A30000
 ```
 
 **Resultat esperat:** `404 Not Found`.
