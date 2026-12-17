@@ -15,6 +15,9 @@ GET http://localhost:3000/history/user/00000000-0000-0000-0000-000000000000
 - Codi HTTP: `200 OK`.
 - El cos és una llista buida: `[]`.
 
-**Resultat obtingut:** pendent de provar a Insomnia.
+**Resultat obtingut amb Insomnia (2026-12-17):**
 
-**Prova satisfactòria:** pendent.
+- Codi HTTP: `200 OK`.
+- Cos de la resposta: `[]`.
+
+**Prova satisfactòria:** sí.
