@@ -1,0 +1,18 @@
+# Prova d'eliminació d'una playlist inexistent
+
+## Cas: eliminar una playlist que no existeix
+
+**Petició a Insomnia:**
+
+```http
+DELETE http://localhost:3000/playlists/00000000-0000-0000-0000-000000000000
+```
+
+**Resultat esperat segons el codi actual:**
+
+- Codi HTTP: `404 Not Found`.
+- El cos indica que no s'ha trobat la playlist.
+
+**Resultat obtingut:** pendent de provar a Insomnia.
+
+**Prova satisfactòria:** pendent.
