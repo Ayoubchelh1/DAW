@@ -23,6 +23,9 @@ Cos JSON:
 - Codi HTTP: `404 Not Found`.
 - El cos indica que no s'ha trobat l'usuari.
 
-**Resultat obtingut:** pendent de provar a Insomnia.
+**Resultat obtingut amb Insomnia (2026-12-17):**
 
-**Prova satisfactòria:** pendent.
+- Codi HTTP: `404 Not Found`.
+- Cos de la resposta: `{"message":"User 00000000-0000-0000-0000-000000000000 not found"}`.
+
+**Prova satisfactòria:** sí.
